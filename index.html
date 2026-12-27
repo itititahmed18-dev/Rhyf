@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مطعم عصومي | Asomi Restaurant</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Cairo', sans-serif; background: #0d0b0a; color: #f7f3ee; }
+    .brand-grad { background: linear-gradient(135deg, #e01b22, #9f0e14); }
+    .tab.active { background: #e01b22; color: #fff; border-color: #e01b22; }
+    .otype.active { background: rgba(224,27,34,.2); border-color: #e01b22; color: #fff2c6; }
+  </style>
+</head>
+<body class="pb-24">
+
+  <header class="sticky top-0 z-40 border-b border-[#2e241f] bg-[#0d0b0a]/95 backdrop-blur px-4 py-2.5">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <img src="logo.jpg" alt="Asomi" onerror="this.style.display='none'" class="h-10 w-10 rounded-full bg-white object-contain p-0.5 border border-[#fff2c6]/30" />
+        <div class="leading-tight">
+          <h1 class="text-base font-black text-[#fff2c6]">مطعم عصومي</h1>
+          <p class="text-[11px] text-stone-400">Asomi Restaurant</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="openQr" class="rounded-xl border border-[#fff2c6]/30 bg-[#1b1512] px-3 py-2 text-xs font-bold text-[#fff2c6]">رمز QR</button>
+        <button id="openCart" class="brand-grad flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-white">
+          <span>السلة</span>
+          <span id="badge" class="rounded-full bg-[#fff2c6] px-1.5 text-[11px] font-black text-black">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 pt-5">
+    <div class="rounded-2xl border border-[#2e241f] bg-[#171311] p-5 text-center sm:text-right mb-5">
+      <p class="text-xs font-bold text-[#f5d78e]">★ Good · Better · Mood</p>
+      <h2 class="mt-1 text-xl font-black text-white">اطلب وجبتك من <span class="text-[#fff2c6]">عصومي</span> مباشرة عبر واتساب</h2>
+      <a href="https://wa.me/218940985000" target="_blank" class="mt-3 inline-block rounded-xl bg-[#25d366] px-4 py-2 text-xs font-black text-[#092111]">واتساب: 0940985000</a>
+    </div>
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
+      <input id="search" type="search" placeholder="ابحث في المنيو..." class="w-full sm:max-w-xs rounded-xl border border-[#2e241f] bg-[#171311] px-4 py-2 text-sm text-white outline-none focus:border-[#e01b22]" />
+      <div id="tabs" class="flex gap-2 overflow-x-auto pb-1">
+        <button data-cat="all" class="tab active shrink-0 rounded-xl border border-[#2e241f] bg-[#171311] px-3.5 py-1.5 text-xs font-bold">الكل (25)</button>
+        <button data-cat="sandwiches" class="tab shrink-0 rounded-xl border border-[#2e241f] bg-[#171311] px-3.5 py-1.5 text-xs font-bold">السندوتشات</button>
+        <button data-cat="boxes" class="tab shrink-0 rounded-xl border border-[#2e241f] bg-[#171311] px-3.5 py-1.5 text-xs font-bold">البوكسات</button>
+        <button data-cat="meals" class="tab shrink-0 rounded-xl border border-[#2e241f] bg-[#171311] px-3.5 py-1.5 text-xs font-bold">وجبة ستربس</button>
+        <button data-cat="additions" class="tab shrink-0 rounded-xl border border-[#2e241f] bg-[#171311] px-3.5 py-1.5 text-xs font-bold">الإضافات</button>
+      </div>
+    </div>
+
+    <div id="menu" class="space-y-7"></div>
+  </main>
+
+  <div id="floatBar" class="fixed bottom-4 left-1/2 hidden w-[calc(100%-2rem)] max-w-md -translate-x-1/2 z-30">
+    <button id="floatBtn" class="brand-grad flex w-full items-center justify-between rounded-2xl px-4 py-3 text-white shadow-2xl">
+      <span class="text-sm font-black">عرض السلة (<span id="fCount">0</span>)</span>
+      <span id="fTotal" class="text-sm font-black text-[#fff2c6]">0 د.ل</span>
+    </button>
+  </div>
+
+  <!-- السلة -->
+  <div id="cartModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm">
+    <aside class="absolute left-0 top-0 flex h-full w-full max-w-md flex-col bg-[#120f0d] border-r border-[#2e241f]">
+      <div class="flex items-center justify-between border-b border-[#2e241f] px-4 py-3.5">
+        <h3 class="text-base font-black text-[#fff2c6]">سلة الطلبات</h3>
+        <button id="closeCart" class="rounded-lg bg-[#1b1512] px-2.5 py-1 text-lg text-stone-300">×</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div id="cartList" class="space-y-2"></div>
+        <div id="formWrap" class="hidden space-y-2.5 border-t border-[#2e241f] pt-3">
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-type="توصيل" class="otype active rounded-xl border border-[#2e241f] bg-[#1a1512] py-1.5 text-xs font-bold">توصيل</button>
+            <button type="button" data-type="استلام من المطعم" class="otype rounded-xl border border-[#2e241f] bg-[#1a1512] py-1.5 text-xs font-bold">استلام</button>
+            <button type="button" data-type="داخل الصالة" class="otype rounded-xl border border-[#2e241f] bg-[#1a1512] py-1.5 text-xs font-bold">داخل الصالة</button>
+          </div>
+          <input id="cName" placeholder="الاسم" class="w-full rounded-xl border border-[#2e241f] bg-[#171311] px-3 py-2 text-xs text-white" />
+          <input id="cPhone" placeholder="رقم الهاتف" class="w-full rounded-xl border border-[#2e241f] bg-[#171311] px-3 py-2 text-xs text-white" />
+          <input id="cAddr" placeholder="العنوان أو رقم الطاولة" class="w-full rounded-xl border border-[#2e241f] bg-[#171311] px-3 py-2 text-xs text-white" />
+          <textarea id="cNotes" rows="2" placeholder="ملاحظات إضافية" class="w-full rounded-xl border border-[#2e241f] bg-[#171311] px-3 py-2 text-xs text-white"></textarea>
+        </div>
+      </div>
+      <div id="cartFoot" class="hidden border-t border-[#2e241f] bg-[#15110f] p-4 space-y-2">
+        <div class="flex justify-between text-sm font-black">
+          <span>الإجمالي:</span>
+          <span id="cTotal" class="text-[#fff2c6]">0 د.ل</span>
+        </div>
+        <a id="waBtn" href="https://wa.me/218940985000" target="_blank" class="block w-full rounded-xl bg-[#25d366] py-2.5 text-center text-sm font-black text-[#092111]">إرسال الطلب عبر واتساب</a>
+        <button id="clearBtn" class="w-full rounded-xl border border-red-900/50 py-1.5 text-xs font-bold text-red-300">إفراغ السلة</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- رمز QR -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="w-full max-w-xs rounded-2xl border border-[#2e241f] bg-[#171311] p-5 text-center">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-sm font-black text-[#fff2c6]">رمز QR مطعم عصومي</h3>
+        <button id="closeQr" class="text-stone-300 text-lg">×</button>
+      </div>
+      <input id="qrUrl" dir="ltr" placeholder="https://your-menu-link.netlify.app" class="w-full rounded-lg border border-[#2e241f] bg-[#0d0b0a] px-2.5 py-1.5 text-xs text-white mb-2" />
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button id="genMenuQr" class="rounded-lg bg-[#e01b22] py-1.5 text-xs font-bold text-white">رابط المنيو</button>
+        <button id="genWaQr" class="rounded-lg bg-[#25d366] py-1.5 text-xs font-black text-[#092111]">واتساب مباشر</button>
+      </div>
+      <div id="qrBox" class="flex justify-center rounded-xl bg-white p-3 min-h-[180px] items-center"></div>
+      <button onclick="window.print()" class="mt-3 w-full rounded-xl bg-[#fff2c6] py-2 text-xs font-black text-black">طباعة البطاقة</button>
+    </div>
+  </div>
+
+  <script>
+    const WA = '218940985000';
+    const CATS = {
+      sandwiches: 'السندوتشات',
+      boxes: 'البوكسات',
+      meals: 'وجبة ستربس',
+      additions: 'الإضافات'
+    };
+    const ITEMS = [
+      { id:'sw1', cat:'sandwiches', name:'برجر', en:'Burger', price:15, img:'burger.jpg' },
+      { id:'sw2', cat:'sandwiches', name:'تويستر', en:'Twister', price:15, img:'twister.jpg' },
+      { id:'sw3', cat:'sandwiches', name:'فاهيتا موزاريلا', en:'Fajita Mozzarella', price:15, img:'fajita.jpg' },
+      { id:'sw4', cat:'sandwiches', name:'زنجر', en:'Zinger', price:15, img:'zinger.jpg' },
+      { id:'sw5', cat:'sandwiches', name:'مايتي زنجر', en:'Mighty Zinger', price:20, img:'mighty_zinger.jpg' },
+      { id:'sw6', cat:'sandwiches', name:'شيش', en:'Shish', price:15, img:'shish.jpg' },
+      { id:'sw7', cat:'sandwiches', name:'بانيه', en:'Paneh', price:15, img:'zinger.jpg' },
+      { id:'sw8', cat:'sandwiches', name:'برجر موزاريلا', en:'Burger Mozzarella', price:18, img:'burger.jpg' },
+      { id:'sw9', cat:'sandwiches', name:'برجر دبل', en:'Burger Double', price:22, img:'burger.jpg' },
+      { id:'sw10', cat:'sandwiches', name:'دبل راب تشيكن', en:'Double Wrap Chicken', price:16, img:'double_wrap.jpg' },
+      { id:'bx1', cat:'boxes', name:'بوكس برجر', en:'Burger Box', price:20, img:'box.jpg' },
+      { id:'bx2', cat:'boxes', name:'بوكس تويستر', en:'Twister Box', price:20, img:'box.jpg' },
+      { id:'bx3', cat:'boxes', name:'بوكس فاهيتا', en:'Fajita Box', price:20, img:'box.jpg' },
+      { id:'bx4', cat:'boxes', name:'بوكس شيش', en:'Shish Box', price:20, img:'box.jpg' },
+      { id:'bx5', cat:'boxes', name:'بوكس بانيه', en:'Paneh Box', price:20, img:'box.jpg' },
+      { id:'bx6', cat:'boxes', name:'بوكس دبل راب تشيكن', en:'Double Wrap Chicken Box', price:20, img:'box.jpg' },
+      { id:'bx7', cat:'boxes', name:'بوكس برجر دبل', en:'Burger Double Box', price:27, img:'box.jpg' },
+      { id:'bx8', cat:'boxes', name:'بوكس برجر موزاريلا', en:'Burger Mozzarella Box', price:23, img:'box.jpg' },
+      { id:'bx9', cat:'boxes', name:'بوكس زنجر', en:'Zinger Box', price:20, img:'box.jpg' },
+      { id:'bx10', cat:'boxes', name:'بوكس مايتي زنجر', en:'Mighty Zinger Box', price:25, img:'box.jpg' },
+      { id:'ml1', cat:'meals', name:'وجبة ستربس', en:'Strips Meal', price:30, img:'strips.jpg' },
+      { id:'ad1', cat:'additions', name:'بطاطا صغيرة', en:'Small Fries', price:7, img:'fries.jpg' },
+      { id:'ad2', cat:'additions', name:'بطاطا كبيرة', en:'Large Fries', price:12, img:'fries.jpg' },
+      { id:'ad3', cat:'additions', name:'صوص', en:'Sauce', price:1, img:'sauce.jpg', light:true },
+      { id:'ad4', cat:'additions', name:'مشروب', en:'Pepsi 330ml', price:4, img:'drink.jpg', light:true }
+    ];
+
+    let cart = {}, cat = 'all', q = '', orderType = 'توصيل';
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      const list = ITEMS.filter(i => (cat === 'all' || i.cat === cat) && (!q || i.name.includes(q) || i.en.toLowerCase().includes(q)));
+      $('menu').innerHTML = Object.keys(CATS).map(k => {
+        const sub = list.filter(i => i.cat === k);
+        if (!sub.length) return '';
+        return `<section>
+          <h3 class="mb-3 border-b border-[#2e241f] pb-1.5 text-lg font-black text-[#fff2c6]">${CATS[k]}</h3>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            ${sub.map(i => {
+              const n = cart[i.id] || 0;
+              const btn = n === 0
+                ? `<button onclick="chg('${i.id}',1)" class="w-full rounded-xl border border-[#e01b22]/60 bg-[#e01b22]/15 py-1.5 text-xs font-bold text-[#fff2c6]">+ أضف للسلة</button>`
+                : `<div class="flex items-center justify-between rounded-xl border border-[#e01b22] bg-[#211514] p-1">
+                     <button onclick="chg('${i.id}',1)" class="h-6 w-7 rounded bg-[#e01b22] font-black">+</button>
+                     <span class="text-xs font-black text-[#fff2c6]">${n}</span>
+                     <button onclick="chg('${i.id}',-1)" class="h-6 w-7 rounded bg-[#312422] font-black">−</button>
+                   </div>`;
+              return `<div class="overflow-hidden rounded-2xl border border-[#2e241f] bg-[#171311]">
+                <div class="relative aspect-[4/3] ${i.light ? 'bg-white' : 'bg-[#0b0908]'}">
+                  <img src="${i.img}" alt="${i.name}" onerror="this.style.opacity='0'" class="h-full w-full ${i.light ? 'object-contain p-2' : 'object-cover'}" />
+                  <span class="absolute bottom-2 left-2 rounded-lg bg-[#e01b22] px-2 py-0.5 text-xs font-black text-white">${i.price} د.ل</span>
+                </div>
+                <div class="p-3">
+                  <h4 class="text-sm font-extrabold text-white">${i.name}</h4>
+                  <p class="text-[11px] text-stone-400 mb-2.5">${i.en}</p>
+                  ${btn}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </section>`;
+      }).join('');
+    }
+
+    function chg(id, d) {
+      const v = (cart[id] || 0) + d;
+      if (v <= 0) delete cart[id]; else cart[id] = v;
+      render(); renderCart();
+    }
+
+    function updateWa() {
+      let total = 0, lines = [];
+      ITEMS.forEach(i => { if (cart[i.id]) { const s = cart[i.id] * i.price; total += s; lines.push(`• ${i.name} × ${cart[i.id]} = ${s} د.ل`); } });
+      let msg = `مرحباً مطعم عصومي، أرغب في طلب:\n\n${lines.join('\n')}\n\nالإجمالي: ${total} د.ل\nنوع الطلب: ${orderType}`;
+      if ($('cName').value.trim()) msg += `\nالاسم: ${$('cName').value.trim()}`;
+      if ($('cPhone').value.trim()) msg += `\nالهاتف: ${$('cPhone').value.trim()}`;
+      if ($('cAddr').value.trim()) msg += `\nالعنوان/الطاولة: ${$('cAddr').value.trim()}`;
+      if ($('cNotes').value.trim()) msg += `\nملاحظات: ${$('cNotes').value.trim()}`;
+      $('waBtn').href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function renderCart() {
+      const entries = ITEMS.filter(i => cart[i.id]);
+      const count = entries.reduce((a, b) => a + cart[b.id], 0);
+      const total = entries.reduce((a, b) => a + cart[b.id] * b.price, 0);
+      $('badge').textContent = count;
+      $('fCount').textContent = count;
+      $('fTotal').textContent = `${total} د.ل`;
+      $('cTotal').textContent = `${total} د.ل`;
+      $('floatBar').classList.toggle('hidden', count === 0);
+      $('formWrap').classList.toggle('hidden', count === 0);
+      $('cartFoot').classList.toggle('hidden', count === 0);
+      $('cartList').innerHTML = count === 0
+        ? '<p class="text-center text-xs text-stone-400 py-8">السلة فارغة</p>'
+        : entries.map(i => `<div class="flex items-center justify-between rounded-xl border border-[#2e241f] bg-[#1a1512] p-2.5 text-xs">
+            <div><p class="font-bold text-white">${i.name}</p><p class="text-stone-400">${i.price} × ${cart[i.id]} = ${i.price * cart[i.id]} د.ل</p></div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="chg('${i.id}',1)" class="h-6 w-6 rounded bg-[#e01b22] font-black">+</button>
+              <span class="font-black">${cart[i.id]}</span>
+              <button onclick="chg('${i.id}',-1)" class="h-6 w-6 rounded bg-[#2e231f] font-black">−</button>
+            </div>
+          </div>`).join('');
+      updateWa();
+    }
+
+    function makeQr(url) {
+      $('qrBox').innerHTML = '';
+      new QRCode($('qrBox'), { text: url, width: 170, height: 170 });
+    }
+
+    $('tabs').onclick = (e) => {
+      const b = e.target.closest('button[data-cat]'); if (!b) return;
+      cat = b.dataset.cat;
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); render();
+    };
+    $('search').oninput = (e) => { q = e.target.value.trim().toLowerCase(); render(); };
+    $('openCart').onclick = $('floatBtn').onclick = () => $('cartModal').classList.remove('hidden');
+    $('closeCart').onclick = () => $('cartModal').classList.add('hidden');
+    $('clearBtn').onclick = () => { cart = {}; render(); renderCart(); };
+    document.querySelectorAll('.otype').forEach(b => b.onclick = () => {
+      orderType = b.dataset.type;
+      document.querySelectorAll('.otype').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); updateWa();
+    });
+    ['cName','cPhone','cAddr','cNotes'].forEach(id => $(id).oninput = updateWa);
+    $('openQr').onclick = () => { $('qrModal').classList.replace('hidden','flex'); makeQr($('qrUrl').value.trim() || `https://wa.me/${WA}`); };
+    $('closeQr').onclick = () => $('qrModal').classList.replace('flex','hidden');
+    $('genMenuQr').onclick = () => makeQr($('qrUrl').value.trim() || location.href);
+    $('genWaQr').onclick = () => makeQr(`https://wa.me/${WA}`);
+
+    render(); renderCart();
+  </script>
+</body>
+</html>
